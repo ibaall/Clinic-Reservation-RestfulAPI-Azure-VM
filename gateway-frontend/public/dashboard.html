@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard - Clinic Reservation</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="/dashboard.html" class="active">🏠 Dashboard</a>
+            <a href="/services.html">💊 Layanan</a>
+            <a href="/schedules.html">📅 Jadwal</a>
+            <a href="/reservations.html">📝 Reservasi</a>
+            <a href="#" onclick="logout()" style="color: var(--danger);">🚪 Logout</a>
+        </nav>
+
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="margin-bottom: 10px;">Dashboard Utama</h1>
+            <p id="roleInfo" style="font-size: 1.1rem; color: #666;"></p>
+        </div>
+
+        <div id="menu" class="card-grid"></div>
+
+        <div style="margin-top: 50px; padding: 30px; background: #eef2f7; border-radius: 20px; text-align: center;">
+            <h3 style="color: var(--secondary);">👋 Halo, Selamat Datang!</h3>
+            <p>Silakan pilih menu di atas untuk mulai mengelola aktivitas klinik Anda.</p>
+        </div>
+    </div>
+
+    <script src="/js/guard.js"></script>
+    <script src="/js/auth.js"></script>
+    <script>
+        const user = JSON.parse(localStorage.getItem("user") || '{}');
+        const role = user.role;
+        
+        document.getElementById("roleInfo").innerHTML = `
+            Login sebagai: <strong style="color: var(--primary)">${user.name || 'User'}</strong> 
+            <span class="badge badge-warning">${role.toUpperCase()}</span>
+        `;
+
+        const menu = document.getElementById("menu");
+        
+        // Data menu dibuat dinamis agar HTML lebih bersih
+        const menuItems = [
+            { title: "Layanan Medis", desc: "Lihat daftar layanan & harga", icon: "💊", link: "services.html" },
+            { title: "Jadwal Dokter", desc: "Cek ketersediaan dokter", icon: "📅", link: "schedules.html" },
+            { title: "Reservasi Saya", desc: "Riwayat & status janji temu", icon: "📝", link: "reservations.html" }
+        ];
+
+        if (role === "admin") {
+            // Override text for admin
+            menuItems[0].desc = "Kelola data layanan";
+            menuItems[1].desc = "Atur jadwal dokter";
+            menuItems[2].title = "Semua Reservasi";
+            menuItems[2].desc = "Pantau reservasi pasien";
+        }
+
+        menu.innerHTML = menuItems.map(item => `
+            <a href="${item.link}" class="card">
+                <div class="card-icon">${item.icon}</div>
+                <h3>${item.title}</h3>
+                <p>${item.desc}</p>
+            </a>
+        `).join('');
+    </script>
+</body>
+</html>

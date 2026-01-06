@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinic Reservation System</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .hero {
+        text-align: center;
+        padding: 60px 20px;
+    }
+    .hero h1 { margin-bottom: 20px; font-size: 3rem; }
+    .hero p { font-size: 1.2rem; max-width: 600px; margin: 0 auto 40px; }
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-top: 50px; }
+    .feature-item { padding: 30px; background: #f8f9fa; border-radius: 15px; text-align: left; }
+    .feature-icon { font-size: 2rem; margin-bottom: 15px; color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="/index.html" class="active">Home</a>
+  <a href="/login.html">Login</a>
+  <a href="/register.html">Register</a>
+</nav>
+
+<div class="container">
+  <div class="hero">
+      <h1>Sistem Reservasi Klinik</h1>
+      <p>
+        Solusi kesehatan modern. Pesan jadwal dokter, lihat layanan medis, 
+        dan atur kunjungan Anda dengan mudah dalam satu aplikasi.
+      </p>
+      
+      <div style="display: flex; gap: 15px; justify-content: center;">
+          <a href="/login.html" class="btn">Masuk Akun</a>
+          <a href="/register.html" class="btn" style="background: white; color: var(--primary); border: 2px solid var(--primary);">Buat Akun</a>
+      </div>
+  </div>
+
+  <div class="features">
+      <div class="feature-item">
+          <div class="feature-icon">🔒</div>
+          <h3>Aman & Cepat</h3>
+          <p>Sistem login berbasis JWT memastikan data Anda aman.</p>
+      </div>
+      <div class="feature-item">
+          <div class="feature-icon">📅</div>
+          <h3>Reservasi Mudah</h3>
+          <p>Pilih jadwal dokter yang tersedia sesuai waktu luang Anda.</p>
+      </div>
+      <div class="feature-item">
+          <div class="feature-icon">📱</div>
+          <h3>Akses Dimana Saja</h3>
+          <p>Tampilan responsif yang nyaman diakses lewat HP maupun Laptop.</p>
+      </div>
+  </div>
+</div>
+
+</body>
+</html>

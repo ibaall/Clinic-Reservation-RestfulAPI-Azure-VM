@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Reservasi - Clinic Reservation</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="/dashboard.html">🏠 Dashboard</a>
+      <a href="/services.html">💊 Layanan</a>
+      <a href="/schedules.html">📅 Jadwal</a>
+      <a href="/reservations.html" class="active">📝 Reservasi</a>
+      <a href="#" onclick="logout()" style="color: var(--danger);">🚪 Logout</a>
+    </nav>
+
+    <h1>Reservasi</h1>
+    <p id="info" style="text-align: center; margin-bottom: 30px;"></p>
+
+    <div id="userForm" style="display:none; background: #f0f4f8; padding: 30px; border-radius: 20px; margin-bottom: 40px; border-left: 5px solid var(--primary);">
+      <h3 style="color: var(--primary);">📅 Buat Janji Temu Baru</h3>
+      <p style="margin-bottom: 20px; font-size: 0.9rem;">Pilih jadwal dokter yang tersedia di bawah ini:</p>
+      
+      <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+          <select id="scheduleId" style="flex: 1; min-width: 250px;">
+            <option value="">-- Memuat jadwal... --</option>
+          </select>
+          <button onclick="createReservation()">Booking Sekarang</button>
+      </div>
+    </div>
+
+    <div style="background: white;">
+      <h3 id="tableTitle" style="margin-bottom: 20px;">Daftar Reservasi</h3>
+      <div class="table-responsive" id="reservationsList">
+        <div class="loading"><div class="spinner"></div><p>Memuat data...</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/auth.js"></script>
+  <script>
+    // Bagian Script Tetap Sama (Logika API)
+    // Saya hanya menyesuaikan tampilan HTML renderTable dibawah ini agar sesuai class CSS baru
+    
+    const token = localStorage.getItem("token");
+    const user = JSON.parse(localStorage.getItem("user") || '{}');
+    const role = user.role;
+
+    if (!token) { alert("Login dulu"); location.href = "/login.html"; }
+
+    document.getElementById("info").innerHTML = `Login sebagai: <strong>${user.name}</strong>`;
+
+    if (role === "user") {
+      document.getElementById("userForm").style.display = "block";
+      document.getElementById("tableTitle").textContent = "Reservasi Saya";
+      loadSchedules();
+      loadMyReservations();
+    } else {
+      document.getElementById("tableTitle").textContent = "Semua Reservasi Masuk";
+      loadAllReservations();
+    }
+
+    async function loadSchedules() {
+        // ... (Logika fetch schedule sama seperti file asli Anda)
+        try {
+            const response = await fetch("/api/schedules");
+            const data = await response.json();
+            const select = document.getElementById("scheduleId");
+            select.innerHTML = '<option value="">-- Pilih Dokter & Jadwal --</option>';
+            if (data.data) {
+                data.data.forEach(s => {
+                    if (s.available > 0) {
+                        const opt = document.createElement("option");
+                        opt.value = s.id;
+                        opt.text = `Dr. ${s.doctor_name} | ${formatDate(s.date)} ${s.time} (Sisa: ${s.available})`;
+                        select.appendChild(opt);
+                    }
+                });
+            }
+        } catch(e) { console.log(e); }
+    }
+
+    async function createReservation() {
+        // ... (Logika create sama seperti file asli)
+        const sid = document.getElementById("scheduleId").value;
+        if(!sid) return alert("Pilih jadwal dulu");
+        const res = await fetch("/api/reservations", {
+            method:"POST", headers:{"Content-Type":"application/json", "Authorization":"Bearer "+token},
+            body: JSON.stringify({schedule_id: parseInt(sid)})
+        });
+        if(res.ok) { alert("Berhasil Booking!"); loadSchedules(); loadMyReservations(); }
+        else { alert("Gagal booking"); }
+    }
+
+    async function loadMyReservations() {
+        const res = await fetch("/api/reservations", { headers: { "Authorization": "Bearer " + token } });
+        const data = await res.json();
+        renderTable(data.data || []);
+    }
+
+    async function loadAllReservations() {
+        const res = await fetch("/api/reservations", { headers: { "Authorization": "Bearer " + token } });
+        const data = await res.json();
+        renderTable(data.data || []);
+    }
+
+    // FUNGSI RENDER TABLE DENGAN STYLE BARU
+    function renderTable(list) {
+      const container = document.getElementById("reservationsList");
+      if (!list || list.length === 0) {
+        container.innerHTML = '<p style="text-align:center; padding:30px; color:#999;">Belum ada reservasi.</p>';
+        return;
+      }
+
+      let html = '<table><thead><tr><th>Dokter</th><th>Tanggal</th><th>Jam</th><th>Status</th><th>Aksi</th></tr></thead><tbody>';
+
+      list.forEach(r => {
+        // Logic badge warna warni
+        let badgeClass = 'badge-warning';
+        if(r.status === 'booked') badgeClass = 'badge-success';
+        if(r.status === 'cancelled') badgeClass = 'badge-danger';
+
+        html += `
+          <tr>
+            <td><strong>${r.doctor_name}</strong></td>
+            <td>${formatDate(r.date)}</td>
+            <td>${r.time}</td>
+            <td><span class="badge ${badgeClass}">${r.status}</span></td>
+            <td>
+              ${r.status === "booked" && role === "user" ? `<button class="btn-danger" style="padding:6px 12px; font-size:0.8rem;" onclick="cancelReservation(${r.id})">Batal</button>` : ''}
+              ${role === "admin" ? `<button class="btn-danger" style="padding:6px 12px; font-size:0.8rem;" onclick="deleteReservation(${r.id})">Hapus</button>` : ''}
+            </td>
+          </tr>
+        `;
+      });
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    // Fungsi helper (Sama)
+    async function cancelReservation(id) {
+        if(!confirm("Batalkan janji ini?")) return;
+        await fetch("/api/reservations/"+id, {method:"PUT", headers:{"Content-Type":"application/json", "Authorization":"Bearer "+token}, body:JSON.stringify({status:"cancelled"})});
+        loadMyReservations();
+    }
+    async function deleteReservation(id) {
+        if(!confirm("Hapus data ini?")) return;
+        await fetch("/api/reservations/"+id, {method:"DELETE", headers:{"Authorization":"Bearer "+token}});
+        loadAllReservations();
+    }
+    function formatDate(d) { return new Date(d).toLocaleDateString('id-ID', {year:'numeric', month:'long', day:'numeric'}); }
+  </script>
+</body>
+</html>

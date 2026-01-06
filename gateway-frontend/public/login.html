@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Clinic System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="auth-container">
+        <div style="margin-bottom: 30px;">
+            <div style="font-size: 3rem;">🏥</div>
+            <h2>Selamat Datang Kembali</h2>
+            <p>Silakan masuk ke akun Anda</p>
+        </div>
+
+        <div class="form-group">
+            <input id="email" type="email" placeholder="Alamat Email" required>
+        </div>
+        
+        <div class="form-group">
+            <input id="password" type="password" placeholder="Password" required>
+        </div>
+
+        <button onclick="login()" style="width: 100%;">Masuk Sekarang</button>
+        
+        <div style="margin-top: 20px; font-size: 0.9rem;">
+            Belum punya akun? <a href="/register.html" style="color: var(--primary); font-weight: 600;">Daftar disini</a>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <a href="/index.html" style="color: #999; text-decoration: none; font-size: 0.85rem;">← Kembali ke Beranda</a>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+</body>
+</html>

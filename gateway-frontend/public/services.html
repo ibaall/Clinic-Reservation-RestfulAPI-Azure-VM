@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Layanan - Clinic Reservation</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="/dashboard.html">🏠 Dashboard</a>
+            <a href="/services.html" class="active">💊 Layanan</a>
+            <a href="/schedules.html">📅 Jadwal</a>
+            <a href="/reservations.html">📝 Reservasi</a>
+            <a href="#" onclick="logout()" style="color: var(--danger);">🚪 Logout</a>
+        </nav>
+
+        <h1>Daftar Layanan Medis</h1>
+        <p style="text-align:center; margin-bottom:30px;">Pilihan layanan kesehatan terbaik untuk Anda</p>
+
+        <div id="adminForm" style="display:none; background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin-bottom: 40px; border: 1px solid #eee;">
+            <h3 style="color: var(--primary);">➕ Tambah Layanan Baru</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>Nama Layanan</label>
+                    <input id="serviceName" placeholder="Contoh: Poli Gigi">
+                </div>
+                <div class="form-group">
+                    <label>Harga (Rp)</label>
+                    <input id="servicePrice" type="number" placeholder="Contoh: 150000">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Deskripsi</label>
+                <textarea id="serviceDesc" rows="2" placeholder="Keterangan singkat layanan..."></textarea>
+            </div>
+            <button onclick="createService()">Simpan Layanan</button>
+        </div>
+
+        <div class="table-responsive">
+            <div id="servicesList">
+                <div class="loading"><div class="spinner"></div><p>Memuat data...</p></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/auth.js"></script>
+    <script>
+        const token = localStorage.getItem("token");
+        const user = JSON.parse(localStorage.getItem("user") || '{}');
+        const role = user.role;
+
+        if (!token) location.href = "/login.html";
+
+        if (role === "admin") document.getElementById("adminForm").style.display = "block";
+
+        loadServices();
+
+        async function loadServices() {
+            try {
+                const response = await fetch("/api/services", {
+                    headers: { "Authorization": "Bearer " + token }
+                });
+                const data = await response.json();
+                const container = document.getElementById("servicesList");
+
+                if (data.data && data.data.length > 0) {
+                    let html = '<table><thead><tr><th>Nama Layanan</th><th>Deskripsi</th><th>Harga</th>';
+                    if (role === "admin") html += '<th width="100">Aksi</th>';
+                    html += '</tr></thead><tbody>';
+
+                    data.data.forEach(service => {
+                        html += `
+                            <tr>
+                                <td><strong>${service.name}</strong></td>
+                                <td style="color:#666; font-size:0.9rem;">${service.description || '-'}</td>
+                                <td style="color:var(--success); font-weight:600;">Rp ${formatNumber(service.price)}</td>
+                        `;
+                        if (role === "admin") {
+                            html += `<td><button class="btn-danger" style="padding: 8px 15px; font-size: 0.8rem;" onclick="deleteService(${service.id})">Hapus</button></td>`;
+                        }
+                        html += '</tr>';
+                    });
+                    html += '</tbody></table>';
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p style="text-align:center; padding: 30px;">Belum ada data layanan.</p>';
+                }
+            } catch (error) {
+                console.error(error);
+            }
+        }
+
+        async function createService() {
+            /* Logika sama, hanya styling UI form diatas yang berubah */
+            const name = document.getElementById("serviceName").value.trim();
+            const description = document.getElementById("serviceDesc").value.trim();
+            const price = document.getElementById("servicePrice").value;
+            
+            if(!name || !price) return alert("Nama dan Harga wajib diisi");
+
+            const res = await fetch("/api/services", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+                body: JSON.stringify({ name, description, price: parseInt(price) })
+            });
+            
+            if(res.ok) { alert("Sukses!"); loadServices(); }
+            else { alert("Gagal"); }
+        }
+
+        async function deleteService(id) {
+            if(!confirm("Hapus layanan ini?")) return;
+            await fetch("/api/services/" + id, { method: "DELETE", headers: {"Authorization": "Bearer " + token}});
+            loadServices();
+        }
+
+        function formatNumber(num) { return new Intl.NumberFormat('id-ID').format(num); }
+    </script>
+</body>
+</html>

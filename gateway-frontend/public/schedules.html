@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Jadwal - Clinic Reservation</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="/dashboard.html">🏠 Dashboard</a>
+            <a href="/services.html">💊 Layanan</a>
+            <a href="/schedules.html" class="active">📅 Jadwal</a>
+            <a href="/reservations.html">📝 Reservasi</a>
+            <a href="#" onclick="logout()" style="color: #dc3545;">🚪 Logout</a>
+        </nav>
+
+        <h1>Jadwal Dokter</h1>
+
+        <div id="adminForm" style="display:none; background: #fff; padding: 30px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); margin-bottom: 40px; border: 1px solid #eee;">
+            <h3 style="color: #667eea;">➕ Buat Jadwal Baru (Admin)</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+                <div class="form-group">
+                    <label>Nama Dokter</label>
+                    <input id="doctor" placeholder="Dr. John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Tanggal</label>
+                    <input id="date" type="date">
+                </div>
+                <div class="form-group">
+                    <label>Jam</label>
+                    <input id="time" type="time">
+                </div>
+                <div class="form-group">
+                    <label>Kuota Pasien</label>
+                    <input id="quota" type="number" placeholder="10" min="1">
+                </div>
+            </div>
+            <button onclick="createSchedule()" style="margin-top: 10px;">Buat Jadwal</button>
+        </div>
+
+        <div style="background: white; padding: 20px; border-radius: 15px;">
+            <h3>Daftar Jadwal Dokter</h3>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dokter</th>
+                            <th>Tanggal</th>
+                            <th>Jam</th>
+                            <th>Kuota</th>
+                            <th>Tersedia</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 40px;">
+                                <div class="loading">
+                                    <div class="spinner"></div>
+                                    <p>Memuat jadwal...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <br>
+        <a href="/dashboard.html">⬅ Kembali ke Dashboard</a>
+    </div>
+
+    <!-- ✅ IMPORTANT: Load auth.js first, then schedules.js -->
+    <script src="/js/auth.js"></script>
+    <script src="/js/schedules.js"></script>
+    
+    <script>
+        // Show admin form if user is admin
+        const userCheck = JSON.parse(localStorage.getItem("user") || '{}');
+        if (userCheck.role === 'admin') {
+            document.getElementById('adminForm').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
